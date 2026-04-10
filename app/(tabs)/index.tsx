@@ -1,98 +1,94 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import {
+  SafeAreaView, StatusBar,
+  StyleSheet, Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const COLORS = ['#F5F5F5', '#E8EAF6', '#E0F2F1', '#FFF8E1', '#FCE4EC', '#E8F5E9'];
 
-export default function HomeScreen() {
+export default function App() {
+  const [count, setCount]     = useState(0);
+  const [name, setName]       = useState('');
+  const [colorIdx, setColorIdx] = useState(0);
+
+  const increment = () => setCount(prev => prev + 1);
+  const decrement = () => setCount(prev => (prev > 0 ? prev - 1 : 0));
+  const toggleColor = () => setColorIdx(prev => (prev + 1) % COLORS.length);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={[styles.container, { backgroundColor: COLORS[colorIdx] }]}>
+      <StatusBar barStyle="dark-content" />
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Counter Card */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Counter System</Text>
+        <Text style={styles.counterVal}>{count}</Text>
+        {count === 0 && (
+          <Text style={styles.minWarning}>Angka tidak boleh minus</Text>
+        )}
+        <View style={styles.btnRow}>
+          <TouchableOpacity
+            style={[styles.circleBtn, count === 0 && styles.disabled]}
+            onPress={decrement}
+            disabled={count === 0}
+          >
+            <Text style={styles.circleBtnText}>−</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.circleBtn} onPress={() => setCount(0)}>
+            <Text style={styles.circleBtnText}>↺</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.circleBtn} onPress={increment}>
+            <Text style={styles.circleBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Greeting Card */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Greeting Form</Text>
+        <Text style={styles.greeting}>
+          {name.trim() ? `Halo, ${name.trim()}!` : 'Halo, Stranger!'}
+        </Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ketik namamu..."
+          value={name}
+          onChangeText={setName}
+          maxLength={30}
+        />
+      </View>
+
+      {/* Toggle Color */}
+      <TouchableOpacity style={styles.card} onPress={toggleColor} activeOpacity={0.7}>
+        <Text style={styles.cardTitle}>Toggle Color</Text>
+        <Text style={styles.colorBtnLabel}>Ganti Warna Background</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  container:   { flex: 1, alignItems: 'center', justifyContent: 'center',
+                 paddingHorizontal: 20, gap: 16 },
+  card:        { width: '100%', backgroundColor: '#fff', borderRadius: 16,
+                 padding: 20, shadowColor: '#000', shadowOpacity: 0.06,
+                 shadowRadius: 8, elevation: 2 },
+  cardTitle:   { fontSize: 11, fontWeight: '600', color: '#999',
+                 textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
+  counterVal:  { fontSize: 72, fontWeight: '300', textAlign: 'center',
+                 color: '#1a1a1a', lineHeight: 80 },
+  minWarning:  { textAlign: 'center', color: '#E53935', fontSize: 12, marginBottom: 4 },
+  btnRow:      { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 8 },
+  circleBtn:   { width: 48, height: 48, borderRadius: 24, borderWidth: 1,
+                 borderColor: '#ddd', alignItems: 'center', justifyContent: 'center' },
+  circleBtnText: { fontSize: 20, color: '#1a1a1a' },
+  disabled:    { opacity: 0.3 },
+  greeting:    { fontSize: 22, fontWeight: '500', textAlign: 'center',
+                 color: '#1a1a1a', marginBottom: 12 },
+  input:       { borderWidth: 1, borderColor: '#E0E0E0', borderRadius: 10,
+padding: 10, fontSize: 15, backgroundColor: '#FAFAFA' },
+  colorBtnLabel: { textAlign: 'center', fontSize: 14, color: '#555', paddingVertical: 4 },
 });
