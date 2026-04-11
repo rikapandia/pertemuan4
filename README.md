@@ -4,7 +4,8 @@ Template README.md (Copy this):
 Tugas praktikum Minggu 4 - State & Events.
 
 ## 📸 Preview
-![App Greeting](link_screenshot_anda.png)
+![App Greeting](![WhatsApp Image 2026-04-11 at 07 08 54](https://github.com/user-attachments/assets/73164c01-4e07-4bfb-b12e-9748a02417e9)
+)
 
 ## 🛠️ Logic Implemented
 - **useState Hook:** Managing name and role input.
@@ -12,4 +13,4 @@ Tugas praktikum Minggu 4 - State & Events.
 - **Reset Logic:** Clearing all states with one tap.
 
 ## 🔗 Demo
-[Cek di Expo Snack](link_snack_anda)
+[Cek di Expo Snack](https://snack.expo.dev/@boraborii/petemuan4)
